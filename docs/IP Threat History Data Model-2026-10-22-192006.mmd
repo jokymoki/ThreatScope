@@ -1,0 +1,34 @@
+erDiagram
+   
+
+    IP {
+        int id PK
+        inet ip UK "NOT NULL"
+
+    }
+
+    SOURCE {
+        int id PK
+        string source UK "NOT NULL"
+    }
+
+    THREAT_TYPE {
+        int id PK
+        string type UK "NOT NULL"
+        string description 
+    }
+
+    HISTORY {
+        int id PK
+        int ip_id FK
+        int source_id FK
+        int threat_id 
+        int risk 
+        int reports 
+        timestamptz date
+
+
+    }
+
+
+

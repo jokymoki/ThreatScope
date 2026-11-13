@@ -1,0 +1,8 @@
+BEGIN;
+
+INSERT INTO ip (ip)
+VALUES ('192.0.2.20');
+
+SELECT * FROM ip;
+
+ROLLBACK;
