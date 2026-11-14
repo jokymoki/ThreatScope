@@ -39,3 +39,15 @@ def finish_import_run(conn, import_id, status, records_imported):
         """,
         (status, records_imported, import_id)
     )
+
+def get_ip_id(conn, ip):
+    cursor = conn.execute(
+        "SELECT id FROM ip WHERE ip = %s",
+        (ip,)
+    )
+    row = cursor.fecthone()
+
+    if row is None:
+        return None
+
+    return row[0]

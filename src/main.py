@@ -6,12 +6,10 @@ import psycopg
 def main():
     try:
 
-        ips = fetch_ips()
         
         
-        print("Request successful")
-        #print(ips)
-        print(f"Number of ips: {len(ips)}")
+        
+        
 
         #connection to db
         with psycopg.connect(
@@ -27,21 +25,62 @@ def main():
 
             #start of import_run
             import_id = create_import_run(conn, 2)
+            conn.commit()
 
-            #saving ips and getting # of imported records
-            records_imported = save_ips(conn, ips)
+            try:
 
-            #finishing import_run
-            finish_import_run(conn, import_id, 'success', records_imported)
+                ips = fetch_ips()
+
+                print("Request successful")
+                #print(ips)
+                print(f"Number of ips: {len(ips)}")
+
+                #saving ips and getting # of imported records
+                records_imported = save_ips(conn, ips)
+
+                #finishing import_run
+                finish_import_run(conn, import_id, 'success', records_imported)
+
+                print("Connection closed successfully")
+
+            except requests.exceptions.RequestException as e:
+                conn.rollback()
+
+                #finishing import_run
+                finish_import_run(conn, import_id, 'failed', 0)
+                conn.commit()
+
+                print(f"Request failed: {e}")
+                
+
+            except psycopg.Error as e:
+                conn.rollback()
+
+                #finishing import_run
+                finish_import_run(conn, import_id, 'failed', 0)
+                conn.commit()
+
+                print(f"Database error: {e}")
+                
+            
+
+                
+                
+
+            
+
+            
 
 
-        print("Connection closed successfully")
+        
 
     except requests.exceptions.RequestException as e:
         print(f"Request failed: {e}")
 
     except psycopg.Error as e:
         print(f"Database error: {e}")
+
+     
 
 if __name__ == "__main__":
     main()
