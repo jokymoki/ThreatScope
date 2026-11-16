@@ -30,11 +30,6 @@ def check_ip(ip):
 
     return response.json()
 
-result = check_ip("8.8.8.8")
-print(result)
-
-data = result["data"]
-
-ip = data["ipAddress"]
-
-print(ip)
+if __name__ == "__main__":
+    result = check_ip("8.8.8.8")
+    print(result)

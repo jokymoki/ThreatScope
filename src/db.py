@@ -45,9 +45,51 @@ def get_ip_id(conn, ip):
         "SELECT id FROM ip WHERE ip = %s",
         (ip,)
     )
-    row = cursor.fecthone()
+    row = cursor.fetchone()
 
     if row is None:
         return None
 
     return row[0]
+
+
+def save_ip_history(conn, ip_id, source_id, import_id,  risk, reports):
+    conn.execute(
+        """
+        INSERT INTO history (ip_id, source_id, import_id, risk, reports)
+        VALUES (%s, %s, %s, %s, %s)
+        """,
+        (ip_id, source_id, import_id,  risk, reports)
+    )
+
+
+def get_source_id(conn, source_name):
+    cursor = conn.execute(
+        """
+        SELECT id
+        FROM source
+        WHERE source = %s
+        """,
+        (source_name,)
+    )
+
+    row = cursor.fetchone()
+
+    if row is None:
+        raise ValueError(f"Source '{source_name}' not found")
+
+    return row[0]
+
+
+def initialize_sources(conn):
+    sources = ["DShield", "AbuseIPDB", "Spamhaus"]
+
+    for source in sources:
+        conn.execute(
+            """
+            INSERT INTO source (source)
+            VALUES (%s)
+            ON CONFLICT (source) DO NOTHING
+            """,
+            (source,)
+        )
