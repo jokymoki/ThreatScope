@@ -6,7 +6,7 @@ import requests
 import psycopg
 
 
-MAX_IPS_PER_RUN = 1
+MAX_IPS_PER_RUN = 5
 
 def main():
     try:

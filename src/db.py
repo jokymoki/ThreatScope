@@ -93,3 +93,89 @@ def initialize_sources(conn):
             """,
             (source,)
         )
+
+def get_all_ips(conn):
+    cursor = conn.execute(
+        """
+        SELECT id, ip
+        FROM ip
+        ORDER BY id;
+        """
+    )
+
+    row = cursor.fetchall()
+    result = []
+
+    
+
+    for item in row:
+        thisdict = {}
+        thisdict["id"] = item[0]
+        thisdict["ip"] = str(item[1])
+        result.append(thisdict)
+
+    return result
+
+def get_ip_history(conn, ip_id):
+    cursor = conn.execute(
+        """
+        SELECT s.source, h.risk, h.reports, h.checked_at
+
+        FROM history AS h
+
+        JOIN source AS s ON h.source_id = s.id
+
+        WHERE h.ip_id = %s
+
+        ORDER BY h.checked_at DESC
+        """,
+        (ip_id,)
+    )
+
+    rows = cursor.fetchall()
+
+    result = []
+
+    for item in rows:
+        thisdict = {
+            "source": item[0],
+            "risk": item[1],
+            "reports": item[2],
+            "checked_at": item[3].isoformat()
+        }
+
+        result.append(thisdict)
+
+    return result
+
+def get_imports(conn):
+    cursor = conn.execute(
+        """
+        SELECT ir.id, s.source, ir.status, ir.records_imported, ir.started_at, ir.finished_at
+        FROM import_run AS ir
+        JOIN source AS s ON ir.source_id = s.id
+
+        
+
+        ORDER BY ir.started_at DESC
+        """
+
+    )
+
+    rows = cursor.fetchall()
+
+    result = []
+
+    for item in rows:
+        thisdict = {
+            "id": item[0],
+            "source": item[1],
+            "status": item[2],
+            "records_imported": item[3],
+            "started_at": item[4].isoformat(),
+            "finished_at": item[5].isoformat() if item[5] is not None else None
+        }
+
+        result.append(thisdict)
+
+    return result
