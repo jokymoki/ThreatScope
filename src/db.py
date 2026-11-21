@@ -179,3 +179,59 @@ def get_imports(conn):
         result.append(thisdict)
 
     return result
+
+def get_stats(conn):
+    cursor = conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM ip
+        """
+    )
+
+    total_ips = cursor.fetchone()[0]
+
+    cursor = conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM history
+        """
+    )
+
+    total_checks = cursor.fetchone()[0]
+
+    cursor = conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM import_run
+        """
+    )
+
+    total_imports = cursor.fetchone()[0]
+
+    cursor = conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM(
+            SELECT DISTINCT ON (ip_id)
+                ip_id,
+                risk,
+                checked_at
+            FROM history
+            ORDER BY ip_id, checked_at DESC, id DESC
+        ) AS latest
+        WHERE latest.risk >= 75;
+        """
+    )
+
+    high_risk_ips = cursor.fetchone()[0]
+
+
+    thisdict = {
+        "total_ips": total_ips,
+        "total_checks": total_checks,
+        "total_imports": total_imports,
+        "high_risk_ips": high_risk_ips
+
+    }
+
+    return thisdict

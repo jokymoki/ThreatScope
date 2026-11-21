@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from db import get_all_ips, get_ip_id, get_ip_history, get_imports
+from db import get_all_ips, get_ip_id, get_ip_history, get_imports, get_stats
 from database import get_connection
 import psycopg
 
@@ -17,46 +17,46 @@ async def health():
 @app.get("/ips")
 def get_ips():
     #connection to db
-            with get_connection() as conn:
-                    result = get_all_ips(conn)
-                    return result
+        with get_connection() as conn:
+                result = get_all_ips(conn)
+                return result
 
 @app.get("/ips/{ip}")
 def get_ip(ip:str):
          #connection to db
-                    with get_connection() as conn:
-                            ip_id = get_ip_id(conn, ip)
+        with get_connection() as conn:
+                ip_id = get_ip_id(conn, ip)
 
-                            if ip_id is None:
-                                    raise HTTPException(
-                                            status_code=404,
-                                            detail="IP address not fond"
-                                    )
-                            
-                            thisdict = {
-                                    "id": ip_id,
-                                    "ip": ip
-                            }
+                if ip_id is None:
+                        raise HTTPException(
+                                status_code=404,
+                                detail="IP address not fond"
+                        )
+                
+                thisdict = {
+                        "id": ip_id,
+                        "ip": ip
+                }
 
-                            
+                
 
-                            return thisdict
+                return thisdict
 
 @app.get("/ips/{ip}/history")
 def get_history(ip: str):
          #connection to db
-                            with get_connection() as conn:
-                                    ip_id = get_ip_id(conn, ip)
+        with get_connection() as conn:
+                ip_id = get_ip_id(conn, ip)
 
-                                    if ip_id is None:
-                                            raise HTTPException(
-                                                    status_code=404,
-                                                    detail="IP address not found"
-                                            )
+                if ip_id is None:
+                        raise HTTPException(
+                                status_code=404,
+                                detail="IP address not found"
+                        )
 
-                                    history = get_ip_history(conn, ip_id)
+                history = get_ip_history(conn, ip_id)
 
-                                    return history
+                return history
 
 @app.get("/imports")
 def get_imports_endpoint():
@@ -66,8 +66,16 @@ def get_imports_endpoint():
 
             return result
             
-        
-        
+
+@app.get("/stats")
+def get_stats_endpoint():
+        #connection to db
+        with get_connection() as conn:
+                result = get_stats(conn)
+                return result
+
+                    
+
         
                             
                             
