@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from db import get_all_ips, get_ip_id, get_ip_history, get_imports, get_stats
 from database import get_connection
+from services import run_dshield_import
 import psycopg
 
 
@@ -74,6 +75,15 @@ def get_stats_endpoint():
                 result = get_stats(conn)
                 return result
 
+
+@app.post("/imports/dshield")
+def start_dshield_import():
+        #connection to db
+        with get_connection() as conn:
+               result = run_dshield_import(conn)
+               return result
+       
+       
                     
 
         

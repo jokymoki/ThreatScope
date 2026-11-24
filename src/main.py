@@ -4,6 +4,7 @@ from abuseipdb import check_ip
 from db import get_ip_id, save_ip_history, get_source_id, initialize_sources
 import requests
 import psycopg
+from services import ips
 
 
 MAX_IPS_PER_RUN = 5
@@ -28,63 +29,14 @@ def main():
             name = result.fetchone()[0]
             print(f"Connected to database {name}")
 
-            ips = []
-            dshield_success = False
-
-            initialize_sources(conn)
-            conn.commit()
-
-            #start of import_run
-            dshield_source_id = get_source_id(conn, "DShield")
-            dshield_import_id = create_import_run(conn, dshield_source_id)
-            conn.commit()
-
-            #Dshield
-            try:
-
-                ips = fetch_ips()
-
-                print("Request successful")
-                #print(ips)
-                print(f"Number of ips: {len(ips)}")
-
-                #saving ips and getting # of imported records
-                records_imported = save_ips(conn, ips)
-
-                #finishing import_run
-                finish_import_run(conn, dshield_import_id, 'success', records_imported)
-                conn.commit()
-                dshield_success = True
-
-
-                print(
-                    f"DShield import successful: "
-                    f"{records_imported} new IPs"
-                )
-
-
-            except (requests.exceptions.RequestException, psycopg.Error) as e:
-                conn.rollback()
-
-                finish_import_run(
-                    conn,
-                    dshield_import_id,
-                    "failed",
-                    0
-                )
-
-                conn.commit()
-
-                print(f"DShield import failed: {e}")
+           
                 
 
            # ====================================
             # STAGE 2: ABUSEIPDB
             # ====================================
 
-            if not dshield_success or not ips:
-                print("Skipping AbuseIPDB stage")
-                return
+            
 
             abuse_source_id = get_source_id(conn, "AbuseIPDB")
 
