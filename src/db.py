@@ -235,3 +235,22 @@ def get_stats(conn):
     }
 
     return thisdict
+
+
+def get_ips_for_enrichment(conn, limit):
+    cursor = conn.execute(
+        """
+        SELECT ip 
+        FROM ip
+        ORDER BY id
+        LIMIT %s;
+        """,
+        (limit,)
+    )
+
+    rows = cursor.fetchall()
+    ips = []
+    for i in rows:
+        ips.append(str(i[0]))
+
+    return ips

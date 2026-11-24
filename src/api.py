@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from db import get_all_ips, get_ip_id, get_ip_history, get_imports, get_stats
 from database import get_connection
-from services import run_dshield_import
+from services import run_dshield_import, run_abuseipdb_enrichment
 import psycopg
 
 
@@ -82,8 +82,13 @@ def start_dshield_import():
         with get_connection() as conn:
                result = run_dshield_import(conn)
                return result
-       
-       
+
+
+@app.post("/enrichment/abuseipdb")
+def start_abuseipdb_enrichment(limit: int = 5):
+       with get_connection() as conn:
+              result = run_abuseipdb_enrichment(conn, limit)
+              return result
                     
 
         
