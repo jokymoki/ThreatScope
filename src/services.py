@@ -5,6 +5,7 @@ from db import save_ips, create_import_run, finish_import_run
 from db import  get_source_id, initialize_sources, get_ips_for_enrichment
 from abuseipdb import check_ip
 from db import get_ip_id, save_ip_history
+from db import reset_database
 
 def run_dshield_import(conn):
             ips = []
@@ -197,4 +198,20 @@ def run_abuseipdb_enrichment(conn, limit=5):
                 return thisdict
                 
 
-              
+def run_database_reset(conn):
+      try:
+            reset_database(conn)
+            conn.commit()
+            thisdict = {
+                  "status": "success",
+                  "message": "Database successfully reset"
+            }
+            return thisdict
+      except psycopg.Error as e:
+            conn.rollback()
+            thisdct = {
+                  "status": "failed",
+                  "message": "Database reset failed",
+                  "error": str(e)
+            }
+            return thisdict

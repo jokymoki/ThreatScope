@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ThreatScope</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/app.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>ThreatScope</h1>
+        <p>IP Threat Intelligence Platform</p>
+    </header>
+
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#intelligence">IP Intelligence</a>
+        <a href="#imports">Import History</a>
+        <a href="#database-management">Database Management</a>
+    </nav>
+
+    <main>
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboard">
+
+            <h2>Threat Overview</h2>
+
+            <div class="stats-container">
+
+                <div class="stat-card">
+                    <h3>Total IP Addresses</h3>
+                    <span id="total-ips">0</span>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Checks</h3>
+                    <span id="total-checks">0</span>
+                </div>
+
+                <div class="stat-card">
+                    <h3>High Risk IPs</h3>
+                    <span id="high-risk-ips">0</span>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Imports</h3>
+                    <span id="total-imports">0</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- IP INTELLIGENCE -->
+
+        <section id="intelligence">
+
+            <h2>IP Intelligence</h2>
+
+            <div class="controls">
+
+                <input
+                    type="text"
+                    id="ip-search"
+                    placeholder="Search IP address..."
+                    aria-label="Search IP address"
+                >
+
+                <select id="risk-filter" aria-label="Risk level">
+
+                    <option value="">All risk levels</option>
+                    <option value="high">High risk</option>
+                    <option value="medium">Medium risk</option>
+                    <option value="low">Low risk</option>
+                    <option value="unchecked">Unchecked</option>
+
+                </select>
+
+                <button id="search-button" type="button">
+                    Search
+                </button>
+
+                <button id="collect-button" type="button">
+                    Collect IPs
+                </button>
+
+                <button id="enrichment-button" type="button">
+                    Run Enrichment
+                </button>
+
+            </div>
+
+            <table id="ip-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>IP Address</th>
+                        <th>Risk Score</th>
+                        <th>Last Checked</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ip-table-body">
+                </tbody>
+
+            </table>
+
+            <div class="pagination">
+
+                <button id="previous-page" type="button">
+                    Previous
+                </button>
+
+                <span id="page-number">1</span>
+
+                <button id="next-page" type="button">
+                    Next
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMPORT HISTORY -->
+
+        <section id="imports">
+
+            <h2>Import History</h2>
+
+            <table id="imports-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Records Imported</th>
+                        <th>Started At</th>
+                        <th>Finished At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="imports-table-body">
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- DATABASE MANAGEMENT -->
+
+        <section id="database-management">
+
+            <h2>Database Management</h2>
+
+            <div class="danger-zone">
+
+                <div class="danger-zone-header">
+                    <h3>Danger Zone</h3>
+
+                    <p>
+                        Database maintenance and destructive operations.
+                    </p>
+                </div>
+
+                <div class="danger-action">
+
+                    <div class="danger-action-description">
+
+                        <h4>Reset Database</h4>
+
+                        <p>
+                            Permanently remove all collected IP addresses,
+                            reputation checks, threat associations and
+                            import history.
+                        </p>
+
+                        <p class="secondary-text">
+                            Database structure, source definitions and
+                            threat types will be preserved.
+                        </p>
+
+                    </div>
+
+                    <button
+                        id="reset-database-button"
+                        class="danger-button"
+                        type="button"
+                        disabled
+                    >
+                        Reset Database
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- DATABASE RESET CONFIRMATION MODAL -->
+
+    <dialog
+        id="reset-database-modal"
+        class="confirmation-modal"
+        aria-labelledby="reset-modal-title"
+        aria-describedby="reset-modal-description"
+    >
+
+        <div class="modal-header">
+
+            <h2 id="reset-modal-title">
+                Confirm Database Reset
+            </h2>
+
+            <button
+                id="close-reset-modal"
+                class="modal-close-button"
+                type="button"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div class="modal-content">
+
+            <div class="warning-box">
+
+                <strong>Warning: irreversible operation</strong>
+
+                <p id="reset-modal-description">
+                    This action will permanently delete all collected
+                    threat intelligence data. Deleted records cannot
+                    be recovered without a backup.
+                </p>
+
+            </div>
+
+            <p>The following data will be deleted:</p>
+
+            <ul class="reset-data-list">
+                <li>All collected IP addresses</li>
+                <li>All reputation checks</li>
+                <li>All threat associations</li>
+                <li>All import history</li>
+            </ul>
+
+            <p class="secondary-text">
+                Database tables and reference data will remain intact.
+                Record identifiers will be reset.
+            </p>
+
+            <div class="confirmation-input-group">
+
+                <label for="reset-confirmation-input">
+                    Type <strong>RESET</strong> to confirm.
+                </label>
+
+                <input
+                    type="text"
+                    id="reset-confirmation-input"
+                    placeholder="RESET"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                id="cancel-reset-button"
+                class="secondary-button"
+                type="button"
+            >
+                Cancel
+            </button>
+
+            <button
+                id="confirm-reset-button"
+                class="danger-button"
+                type="button"
+                disabled
+            >
+                Delete All Data
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>ThreatScope — IP Threat Intelligence System</p>
+    </footer>
+
+</body>
+
+</html>

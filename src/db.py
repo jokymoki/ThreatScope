@@ -94,14 +94,43 @@ def initialize_sources(conn):
             (source,)
         )
 
-def get_all_ips(conn):
-    cursor = conn.execute(
-        """
-        SELECT id, ip
+def get_all_ips(conn, limit=20, offset=0, risk_level=None):
+
+
+    query = """
+        SELECT
+            ip.id,
+            ip.ip,
+            latest.risk,
+            latest.checked_at
         FROM ip
-        ORDER BY id;
-        """
-    )
+        LEFT JOIN (
+            SELECT DISTINCT ON (ip_id)
+                ip_id,
+                risk,
+                checked_at
+            FROM history
+            ORDER BY ip_id, checked_at DESC, id DESC
+        ) AS latest
+            ON ip.id = latest.ip_id
+    """
+
+    if risk_level == "low":
+        query += " WHERE latest.risk BETWEEN 0 AND 24"
+    elif risk_level == "medium":
+        query += " WHERE latest.risk BETWEEN 25 AND 74"
+    elif risk_level == "high":
+        query += " WHERE latest.risk >= 75"
+    elif risk_level == "unchecked":
+        query += " WHERE latest.checked_at IS NULL"
+
+    query += """
+            ORDER BY ip.id ASC
+            LIMIT %s
+            OFFSET %s;
+    """
+
+    cursor = conn.execute(query, (limit, offset))
 
     row = cursor.fetchall()
     result = []
@@ -112,6 +141,8 @@ def get_all_ips(conn):
         thisdict = {}
         thisdict["id"] = item[0]
         thisdict["ip"] = str(item[1])
+        thisdict["risk"] = item[2]
+        thisdict["checked_at"] = item[3].isoformat() if item[3] is not None else None
         result.append(thisdict)
 
     return result
@@ -240,9 +271,13 @@ def get_stats(conn):
 def get_ips_for_enrichment(conn, limit):
     cursor = conn.execute(
         """
-        SELECT ip 
+        SELECT ip.ip
         FROM ip
-        ORDER BY id
+        LEFT JOIN history
+            ON ip.id = history.ip_id
+        GROUP BY ip.id, ip.ip
+        ORDER BY MAX(history.checked_at) ASC NULLS FIRST,
+                 ip.id ASC
         LIMIT %s;
         """,
         (limit,)
@@ -254,3 +289,16 @@ def get_ips_for_enrichment(conn, limit):
         ips.append(str(i[0]))
 
     return ips
+
+
+def reset_database(conn):
+      conn.execute(
+            """
+            TRUNCATE TABLE
+                history_threat,
+                history,
+                import_run,
+                ip
+            RESTART IDENTITY;
+            """
+      )
