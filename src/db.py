@@ -302,3 +302,55 @@ def reset_database(conn):
             RESTART IDENTITY;
             """
       )
+
+def get_risk_distribution(conn):
+    cursor = conn.execute(
+        """
+        SELECT
+            COUNT(*) FILTER (
+                WHERE latest.risk >= 75
+            ) AS high,
+
+            COUNT(*) FILTER (
+                WHERE latest.risk BETWEEN 25 AND 74
+            ) AS medium,
+
+            COUNT(*) FILTER (
+                WHERE latest.risk BETWEEN 0 AND 24
+            ) AS low,
+
+            COUNT(*) FILTER (
+                WHERE latest.checked_at IS NULL
+            ) AS unchecked,
+
+            COUNT(*) FILTER (
+                WHERE latest.checked_at IS NOT NULL
+                AND latest.risk IS NULL
+            ) AS unknown
+
+        FROM ip
+
+        LEFT JOIN (
+            SELECT DISTINCT ON (ip_id)
+                ip_id,
+                risk,
+                checked_at
+            FROM history
+            ORDER BY ip_id, checked_at DESC, id DESC
+        ) AS latest
+
+        ON ip.id = latest.ip_id;
+        """
+    )
+
+    res = cursor.fetchone()
+
+    thisdict = {
+        "high": res[0],
+        "medium": res[1],
+        "low": res[2],
+        "unchecked": res[3],
+        "unknown": res[4]
+    }
+
+    return thisdict
