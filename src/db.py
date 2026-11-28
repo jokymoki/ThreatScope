@@ -1,3 +1,29 @@
+#Consts for db
+OPERATION_LOCK_ID = 1001
+
+def acquire_operation_lock(conn):
+    cursor = conn.execute(
+        """
+        SELECT pg_try_advisory_lock(%s);
+        """,
+        (OPERATION_LOCK_ID,)
+    )
+
+    result = cursor.fetchone()[0]
+
+    return result
+
+def release_operation_lock(conn):
+    cursor = conn.execute(
+        """
+        SELECT pg_advisory_unlock(%s);
+        """,
+        (OPERATION_LOCK_ID,)
+    )
+
+    result = cursor.fetchone()[0]
+
+    return result
 
 def save_ips(conn, ips):
     counter = 0
@@ -354,3 +380,230 @@ def get_risk_distribution(conn):
     }
 
     return thisdict
+
+def get_risk_histogram(conn):
+    cursor = conn.execute(
+        """
+        WITH latest AS (
+            SELECT DISTINCT ON (ip_id)
+                ip_id,
+                risk
+            FROM history
+            ORDER BY ip_id, checked_at DESC, id DESC
+        ),
+
+        histogram AS (
+            SELECT
+                LEAST(
+                    WIDTH_BUCKET(risk, 0, 100, 10),
+                    10
+                ) AS bucket,
+
+                COUNT(*) AS ip_count
+
+            FROM latest
+
+            WHERE risk IS NOT NULL
+
+            GROUP BY bucket
+        )
+
+        SELECT
+            buckets.bucket,
+            COALESCE(histogram.ip_count, 0) AS ip_count
+
+        FROM generate_series(1, 10) AS buckets(bucket)
+
+        LEFT JOIN histogram
+            ON buckets.bucket = histogram.bucket
+
+        ORDER BY buckets.bucket;
+        """
+    )
+
+    rows = cursor.fetchall()
+    thislist = [
+        {"range": "0-9", "count": rows[0][1]},
+        {"range": "10-19", "count": rows[1][1]},
+        {"range": "20-29", "count": rows[2][1]},
+        {"range": "30-39", "count": rows[3][1]},
+        {"range": "40-49", "count": rows[4][1]},
+        {"range": "50-59", "count": rows[5][1]},
+        {"range": "60-69", "count": rows[6][1]},
+        {"range": "70-79", "count": rows[7][1]},
+        {"range": "80-89", "count": rows[8][1]},
+        {"range": "90-100", "count": rows[9][1]}
+
+    ]
+
+    return thislist
+
+def get_check_activity(conn, days=7):
+    cursor = conn.execute(
+        """
+        WITH dates AS (
+            SELECT generate_series(
+                CURRENT_DATE - (%s - 1),
+                CURRENT_DATE,
+                INTERVAL '1 day'
+            )::date AS day
+        ),
+
+        activity AS (
+            SELECT
+                checked_at::date AS day,
+                COUNT(*) AS checks
+
+            FROM history
+
+            WHERE checked_at >= CURRENT_DATE - (%s - 1)
+                AND checked_at < CURRENT_DATE + 1
+
+            GROUP BY checked_at::date
+        )
+
+        SELECT
+            dates.day,
+            COALESCE(activity.checks, 0) AS checks
+
+        FROM dates
+
+        LEFT JOIN activity
+            ON dates.day = activity.day
+
+        ORDER BY dates.day;
+        """,
+        (days, days)
+    )
+
+    rows = cursor.fetchall()
+
+    thislist = []
+    for row in rows:
+        thisdict = {"date": row[0].isoformat(), "count": row[1]}
+        thislist.append(thisdict)
+
+    return thislist
+
+
+def get_import_activity(conn, days=7):
+    cursor = conn.execute(
+        """
+        WITH dates AS (
+            SELECT generate_series(
+                CURRENT_DATE - (%s - 1),
+                CURRENT_DATE,
+                INTERVAL '1 day'
+            )::date AS day
+        ),
+
+        activity AS (
+            SELECT
+                finished_at::date AS day,
+                source_id,
+                SUM(records_imported) AS records
+
+            FROM import_run
+
+            WHERE status = 'success'
+                AND finished_at >= CURRENT_DATE - (%s - 1)
+                AND finished_at < CURRENT_DATE + 1
+
+            GROUP BY finished_at::date, source_id
+        )
+
+        SELECT
+            dates.day,
+            source.source,
+            COALESCE(activity.records, 0) AS records
+
+        FROM dates
+
+        CROSS JOIN source
+
+        LEFT JOIN activity
+            ON dates.day = activity.day
+            AND source.id = activity.source_id
+
+        ORDER BY dates.day, source.source;
+        """,
+        (days, days)
+    )
+
+    rows = cursor.fetchall()
+
+    thislist = []
+
+    for row in rows:
+        thisdict = {
+            "date": row[0].isoformat(),
+            "source": row[1],
+            "count": row[2]
+        }
+
+        thislist.append(thisdict)
+
+    return thislist
+
+
+def get_top_reported_ips(conn, limit=10):
+    cursor = conn.execute(
+        """
+        WITH latest AS (
+            SELECT DISTINCT ON (ip_id)
+                ip_id,
+                source_id,
+                risk,
+                reports,
+                checked_at
+
+            FROM history
+
+            ORDER BY ip_id, checked_at DESC, id DESC
+        )
+
+        SELECT
+            ip.ip,
+            latest.risk,
+            latest.reports,
+            source.source,
+            latest.checked_at
+
+        FROM latest
+
+        JOIN ip
+            ON latest.ip_id = ip.id
+
+        JOIN source
+            ON latest.source_id = source.id
+
+        WHERE latest.reports IS NOT NULL
+
+        ORDER BY
+            latest.reports DESC,
+            latest.risk DESC NULLS LAST,
+            ip.id ASC
+
+        LIMIT %s;
+        """,
+        (limit,)
+    )
+
+    rows = cursor.fetchall()
+
+    thislist = []
+
+    for row in rows:
+        thisdict = {
+            "ip": str(row[0]),
+            "risk": row[1],
+            "reports": row[2],
+            "source": row[3],
+            "checked_at": row[4].isoformat()
+        }
+
+        thislist.append(thisdict)
+
+    return thislist
+
+   

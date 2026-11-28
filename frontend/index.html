@@ -1,321 +1,835 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>ThreatScope</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ThreatScope | Threat Intelligence Platform</title>
 
     <link rel="stylesheet" href="/static/css/style.css">
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        defer
+    ></script>
+
     <script src="/static/js/app.js" defer></script>
 </head>
 
 <body>
 
-    <header>
-        <h1>ThreatScope</h1>
-        <p>IP Threat Intelligence Platform</p>
-    </header>
+<header class="app-header">
 
-    <nav>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#intelligence">IP Intelligence</a>
-        <a href="#imports">Import History</a>
-        <a href="#database-management">Database Management</a>
-    </nav>
+    <div class="header-content">
 
-    <main>
+        <div class="brand">
 
-        <!-- DASHBOARD -->
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M12 2L3 6V11C3 17 7 21 12 23C17 21 21 17 21 11V6L12 2Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                    />
+                    <path
+                        d="M8 12L11 15L16 9"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </div>
 
-        <section id="dashboard">
+            <div>
+                <h1>ThreatScope</h1>
+                <p>Threat Intelligence Platform</p>
+            </div>
 
-            <h2>Threat Overview</h2>
+            <span class="version">v2.0</span>
 
-            <div class="stats-container">
+        </div>
 
-                <div class="stat-card">
-                    <h3>Total IP Addresses</h3>
-                    <span id="total-ips">0</span>
+        <div class="header-actions">
+
+            <div id="system-status" class="system-status">
+                <span class="status-dot"></span>
+                <span id="system-status-text">Connecting...</span>
+            </div>
+
+            <button
+                id="settings-button"
+                class="button-secondary"
+                type="button"
+            >
+                <svg
+                    class="button-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                >
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M19 5L17 7M7 17L5 19"/>
+                </svg>
+
+                Settings
+
+                <span
+                    id="settings-indicator"
+                    class="integration-dot"
+                ></span>
+            </button>
+
+        </div>
+
+    </div>
+
+</header>
+
+<nav class="navigation">
+
+    <div class="navigation-content">
+        <a href="#dashboard" class="nav-link active">Dashboard</a>
+        <a href="#analytics" class="nav-link">Analytics</a>
+        <a href="#intelligence" class="nav-link">IP Intelligence</a>
+        <a href="#imports" class="nav-link">Import History</a>
+        <a href="#database-management" class="nav-link">Database</a>
+    </div>
+
+</nav>
+
+<main class="main-container">
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard" class="section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">OVERVIEW</span>
+                <h2>Threat Intelligence Dashboard</h2>
+                <p>Monitor collected IP addresses and reputation data.</p>
+            </div>
+
+            <span id="last-updated" class="muted-text">
+                Loading...
+            </span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <article class="stat-card">
+                <span class="stat-label">Total IP Addresses</span>
+                <strong id="total-ips" class="stat-value">—</strong>
+                <span class="stat-description">
+                    Unique addresses in database
+                </span>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Reputation Checks</span>
+                <strong id="total-checks" class="stat-value">—</strong>
+                <span class="stat-description">
+                    Historical reputation records
+                </span>
+            </article>
+
+            <article class="stat-card stat-danger">
+                <span class="stat-label">High Risk IPs</span>
+                <strong id="high-risk-ips" class="stat-value">—</strong>
+                <span class="stat-description">
+                    Latest risk score ≥ 75
+                </span>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Import Operations</span>
+                <strong id="total-imports" class="stat-value">—</strong>
+                <span class="stat-description">
+                    Recorded collection operations
+                </span>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- ANALYTICS -->
+
+    <section id="analytics" class="section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">DATA ANALYTICS</span>
+                <h2>Threat Analytics</h2>
+                <p>Analyze reputation scores and collection activity.</p>
+            </div>
+
+            <div class="analytics-controls">
+
+                <div class="period-selector">
+
+                    <button
+                        class="period-button active"
+                        data-days="7"
+                        aria-pressed="true"
+                    >
+                        7D
+                    </button>
+
+                    <button
+                        class="period-button"
+                        data-days="30"
+                        aria-pressed="false"
+                    >
+                        30D
+                    </button>
+
+                    <button
+                        class="period-button"
+                        data-days="90"
+                        aria-pressed="false"
+                    >
+                        90D
+                    </button>
+
                 </div>
 
-                <div class="stat-card">
-                    <h3>Total Checks</h3>
-                    <span id="total-checks">0</span>
-                </div>
-
-                <div class="stat-card">
-                    <h3>High Risk IPs</h3>
-                    <span id="high-risk-ips">0</span>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Total Imports</h3>
-                    <span id="total-imports">0</span>
-                </div>
+                <button
+                    id="refresh-analytics-button"
+                    class="button-secondary"
+                >
+                    Refresh
+                </button>
 
             </div>
 
-        </section>
+        </div>
 
+        <div class="analytics-grid">
 
-        <!-- IP INTELLIGENCE -->
+            <article class="chart-card">
 
-        <section id="intelligence">
+                <div class="card-heading">
+                    <div>
+                        <h3>Risk Distribution</h3>
+                        <p>Latest risk category of each IP address</p>
+                    </div>
+                </div>
 
-            <h2>IP Intelligence</h2>
+                <div class="chart-container">
+                    <canvas id="risk-distribution-chart"></canvas>
+                </div>
 
-            <div class="controls">
+                <div
+                    id="risk-distribution-message"
+                    class="chart-message"
+                    hidden
+                ></div>
 
-                <input
-                    type="text"
-                    id="ip-search"
-                    placeholder="Search IP address..."
-                    aria-label="Search IP address"
-                >
+            </article>
 
-                <select id="risk-filter" aria-label="Risk level">
+            <article class="chart-card">
 
-                    <option value="">All risk levels</option>
-                    <option value="high">High risk</option>
-                    <option value="medium">Medium risk</option>
-                    <option value="low">Low risk</option>
-                    <option value="unchecked">Unchecked</option>
+                <div class="card-heading">
 
-                </select>
+                    <div>
+                        <h3>Reputation Check Activity</h3>
+                        <p>Number of completed checks by day</p>
+                    </div>
 
-                <button id="search-button" type="button">
-                    Search
-                </button>
+                    <span
+                        id="check-activity-period"
+                        class="small-label"
+                    >
+                        Last 7 days
+                    </span>
 
-                <button id="collect-button" type="button">
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="check-activity-chart"></canvas>
+                </div>
+
+                <div
+                    id="check-activity-message"
+                    class="chart-message"
+                    hidden
+                ></div>
+
+            </article>
+
+            <article class="chart-card">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>Risk Score Histogram</h3>
+                        <p>Distribution of latest reputation scores</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="risk-histogram-chart"></canvas>
+                </div>
+
+                <div
+                    id="risk-histogram-message"
+                    class="chart-message"
+                    hidden
+                ></div>
+
+            </article>
+
+            <article class="chart-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Import Activity</h3>
+                        <p>Records processed by each data source</p>
+                    </div>
+
+                    <span
+                        id="import-activity-period"
+                        class="small-label"
+                    >
+                        Last 7 days
+                    </span>
+
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="import-activity-chart"></canvas>
+                </div>
+
+                <div
+                    id="import-activity-message"
+                    class="chart-message"
+                    hidden
+                ></div>
+
+            </article>
+
+            <article class="chart-card full-width">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h3>Top Reported IP Addresses</h3>
+                        <p>Addresses ranked by their latest report count</p>
+                    </div>
+
+                    <select id="top-reported-limit">
+                        <option value="5">Top 5</option>
+                        <option value="10" selected>Top 10</option>
+                        <option value="20">Top 20</option>
+                        <option value="50">Top 50</option>
+                    </select>
+
+                </div>
+
+                <div class="chart-container top-reported-container">
+                    <canvas id="top-reported-chart"></canvas>
+                </div>
+
+                <div
+                    id="top-reported-message"
+                    class="chart-message"
+                    hidden
+                ></div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- IP INTELLIGENCE -->
+
+    <section id="intelligence" class="section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">THREAT DATABASE</span>
+                <h2>IP Intelligence</h2>
+                <p>Search and investigate collected IP addresses.</p>
+            </div>
+
+            <div class="action-group">
+
+                <button id="collect-button" class="button-primary">
                     Collect IPs
                 </button>
 
-                <button id="enrichment-button" type="button">
+                <button
+                    id="enrichment-button"
+                    class="button-success"
+                    disabled
+                >
                     Run Enrichment
                 </button>
 
             </div>
 
-            <table id="ip-table">
+        </div>
 
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>IP Address</th>
-                        <th>Risk Score</th>
-                        <th>Last Checked</th>
-                        <th>Details</th>
-                    </tr>
-                </thead>
+        <div id="integration-notice" class="integration-notice">
 
-                <tbody id="ip-table-body">
-                </tbody>
+            <div>
+                <strong id="integration-notice-title">
+                    AbuseIPDB integration is not configured
+                </strong>
 
-            </table>
+                <p id="integration-notice-text">
+                    Add your API key to enable reputation checks.
+                </p>
+            </div>
+
+            <button
+                id="configure-integration-button"
+                class="button-secondary"
+            >
+                Configure
+            </button>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="table-toolbar">
+
+                <div class="search-group">
+
+                    <input
+                        id="ip-search"
+                        type="text"
+                        placeholder="Enter IPv4 or IPv6 address..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="search-button"
+                        class="button-primary"
+                    >
+                        Search
+                    </button>
+
+                </div>
+
+                <select id="risk-filter">
+                    <option value="">All risk levels</option>
+                    <option value="high">High risk</option>
+                    <option value="medium">Medium risk</option>
+                    <option value="low">Low risk</option>
+                    <option value="unchecked">Unchecked</option>
+                </select>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>IP Address</th>
+                            <th>Risk Score</th>
+                            <th>Last Checked</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ip-table-body">
+                        <tr>
+                            <td colspan="5" class="table-message">
+                                Loading IP addresses...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
 
             <div class="pagination">
 
-                <button id="previous-page" type="button">
+                <button
+                    id="previous-page"
+                    class="button-secondary"
+                    disabled
+                >
                     Previous
                 </button>
 
-                <span id="page-number">1</span>
+                <span id="page-number">Page 1</span>
 
-                <button id="next-page" type="button">
+                <button
+                    id="next-page"
+                    class="button-secondary"
+                    disabled
+                >
                     Next
                 </button>
 
             </div>
 
-        </section>
+        </div>
 
+    </section>
 
-        <!-- IMPORT HISTORY -->
+    <!-- IMPORT HISTORY -->
 
-        <section id="imports">
+    <section id="imports" class="section">
 
-            <h2>Import History</h2>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">OPERATION LOG</span>
+                <h2>Import History</h2>
+                <p>Track collection and enrichment operations.</p>
+            </div>
+        </div>
 
-            <table id="imports-table">
+        <div class="panel table-wrapper">
+
+            <table>
 
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Source</th>
                         <th>Status</th>
-                        <th>Records Imported</th>
+                        <th>Records</th>
                         <th>Started At</th>
                         <th>Finished At</th>
                     </tr>
                 </thead>
 
                 <tbody id="imports-table-body">
+                    <tr>
+                        <td colspan="6" class="table-message">
+                            Loading import history...
+                        </td>
+                    </tr>
                 </tbody>
 
             </table>
 
-        </section>
+        </div>
 
+    </section>
 
-        <!-- DATABASE MANAGEMENT -->
+    <!-- DATABASE MANAGEMENT -->
 
-        <section id="database-management">
+    <section id="database-management" class="section">
 
-            <h2>Database Management</h2>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ADMINISTRATION</span>
+                <h2>Database Management</h2>
+                <p>Manage the local threat intelligence database.</p>
+            </div>
+        </div>
 
-            <div class="danger-zone">
+        <div class="danger-zone">
 
-                <div class="danger-zone-header">
-                    <h3>Danger Zone</h3>
+            <div>
+                <span class="danger-label">DANGER ZONE</span>
+                <h3>Reset Database</h3>
 
-                    <p>
-                        Database maintenance and destructive operations.
-                    </p>
-                </div>
+                <p>
+                    Permanently delete collected IP addresses,
+                    reputation history and import records.
+                </p>
 
-                <div class="danger-action">
+                <p>
+                    Data source definitions and API configuration
+                    will be preserved.
+                </p>
+            </div>
 
-                    <div class="danger-action-description">
+            <button
+                id="reset-database-button"
+                class="button-danger"
+                disabled
+            >
+                Reset Database
+            </button>
 
-                        <h4>Reset Database</h4>
+        </div>
 
-                        <p>
-                            Permanently remove all collected IP addresses,
-                            reputation checks, threat associations and
-                            import history.
-                        </p>
+    </section>
 
-                        <p class="secondary-text">
-                            Database structure, source definitions and
-                            threat types will be preserved.
-                        </p>
+</main>
 
-                    </div>
+<!-- SETTINGS MODAL -->
+
+<dialog
+    id="settings-modal"
+    class="modal settings-modal"
+    aria-labelledby="settings-title"
+>
+
+    <div class="modal-header">
+
+        <div>
+            <span class="eyebrow">CONFIGURATION</span>
+            <h2 id="settings-title">Application Settings</h2>
+        </div>
+
+        <button
+            id="close-settings-modal"
+            class="close-button"
+            aria-label="Close settings"
+        >
+            &times;
+        </button>
+
+    </div>
+
+    <div class="modal-body">
+
+        <div class="settings-section">
+
+            <div class="settings-section-heading">
+
+                <h3>AbuseIPDB Integration</h3>
+
+                <span
+                    id="api-key-status"
+                    class="status-badge status-warning"
+                >
+                    Not configured
+                </span>
+
+            </div>
+
+            <p class="muted-text">
+                Connect your AbuseIPDB account to enable
+                IP reputation checks.
+            </p>
+
+            <form id="api-key-form">
+
+                <label for="api-key-input">
+                    API Key
+                </label>
+
+                <div class="secret-input-group">
+
+                    <input
+                        id="api-key-input"
+                        type="password"
+                        placeholder="Enter your AbuseIPDB API key"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
 
                     <button
-                        id="reset-database-button"
-                        class="danger-button"
+                        id="toggle-api-key-visibility"
                         type="button"
-                        disabled
+                        class="button-secondary"
+                        aria-pressed="false"
                     >
-                        Reset Database
+                        Show
                     </button>
 
                 </div>
 
-            </div>
+                <p class="field-hint">
 
-        </section>
+                    Don't have an API key?
 
-    </main>
+                    <a
+                        href="https://www.abuseipdb.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Visit AbuseIPDB
+                    </a>
 
-
-    <!-- DATABASE RESET CONFIRMATION MODAL -->
-
-    <dialog
-        id="reset-database-modal"
-        class="confirmation-modal"
-        aria-labelledby="reset-modal-title"
-        aria-describedby="reset-modal-description"
-    >
-
-        <div class="modal-header">
-
-            <h2 id="reset-modal-title">
-                Confirm Database Reset
-            </h2>
-
-            <button
-                id="close-reset-modal"
-                class="modal-close-button"
-                type="button"
-                aria-label="Close"
-            >
-                &times;
-            </button>
-
-        </div>
-
-        <div class="modal-content">
-
-            <div class="warning-box">
-
-                <strong>Warning: irreversible operation</strong>
-
-                <p id="reset-modal-description">
-                    This action will permanently delete all collected
-                    threat intelligence data. Deleted records cannot
-                    be recovered without a backup.
                 </p>
 
-            </div>
+                <div
+                    id="settings-message"
+                    class="settings-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                ></div>
 
-            <p>The following data will be deleted:</p>
+                <div class="settings-actions">
 
-            <ul class="reset-data-list">
-                <li>All collected IP addresses</li>
-                <li>All reputation checks</li>
-                <li>All threat associations</li>
-                <li>All import history</li>
-            </ul>
+                    <button
+                        id="save-api-key-button"
+                        type="submit"
+                        class="button-primary"
+                    >
+                        Verify &amp; Save
+                    </button>
 
-            <p class="secondary-text">
-                Database tables and reference data will remain intact.
-                Record identifiers will be reset.
+                    <button
+                        id="remove-api-key-button"
+                        type="button"
+                        class="button-danger-outline"
+                        disabled
+                    >
+                        Remove Key
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="information-box">
+
+            <strong>API key storage</strong>
+
+            <p>
+                Your API key is stored in server memory only.
+                It is not saved in the database or browser storage.
             </p>
 
-            <div class="confirmation-input-group">
-
-                <label for="reset-confirmation-input">
-                    Type <strong>RESET</strong> to confirm.
-                </label>
-
-                <input
-                    type="text"
-                    id="reset-confirmation-input"
-                    placeholder="RESET"
-                    autocomplete="off"
-                    spellcheck="false"
-                >
-
-            </div>
+            <p>
+                You will need to configure it again after restarting
+                the application. Verification uses one API request.
+            </p>
 
         </div>
 
-        <div class="modal-actions">
+    </div>
 
-            <button
-                id="cancel-reset-button"
-                class="secondary-button"
-                type="button"
-            >
-                Cancel
-            </button>
+    <div class="modal-footer">
 
-            <button
-                id="confirm-reset-button"
-                class="danger-button"
-                type="button"
-                disabled
-            >
-                Delete All Data
-            </button>
+        <button
+            id="settings-done-button"
+            class="button-secondary"
+        >
+            Done
+        </button>
 
+    </div>
+
+</dialog>
+
+<!-- DATABASE RESET MODAL -->
+
+<dialog
+    id="reset-database-modal"
+    class="modal confirmation-modal"
+    aria-labelledby="reset-modal-title"
+>
+
+    <div class="modal-header">
+
+        <div>
+            <span class="danger-label">IRREVERSIBLE ACTION</span>
+            <h2 id="reset-modal-title">Reset Database?</h2>
         </div>
 
-    </dialog>
+        <button
+            id="close-reset-modal"
+            class="close-button"
+            aria-label="Close confirmation"
+        >
+            &times;
+        </button>
 
+    </div>
 
-    <!-- FOOTER -->
+    <div class="modal-body">
 
-    <footer>
-        <p>ThreatScope — IP Threat Intelligence System</p>
-    </footer>
+        <p>
+            This operation permanently deletes all collected
+            IP addresses, reputation checks and import history.
+        </p>
+
+        <label for="reset-confirmation-input">
+            Type RESET to confirm:
+        </label>
+
+        <input
+            id="reset-confirmation-input"
+            type="text"
+            placeholder="RESET"
+            autocomplete="off"
+        >
+
+    </div>
+
+    <div class="modal-footer">
+
+        <button
+            id="cancel-reset-button"
+            class="button-secondary"
+        >
+            Cancel
+        </button>
+
+        <button
+            id="confirm-reset-button"
+            class="button-danger"
+            disabled
+        >
+            Reset Database
+        </button>
+
+    </div>
+
+</dialog>
+
+<!-- IP HISTORY MODAL -->
+
+<dialog
+    id="ip-history-modal"
+    class="modal history-modal"
+    aria-labelledby="ip-history-title"
+>
+
+    <div class="modal-header">
+
+        <div>
+            <span class="eyebrow">IP INVESTIGATION</span>
+            <h2 id="ip-history-title">IP History</h2>
+        </div>
+
+        <button
+            id="close-history-modal"
+            class="close-button"
+            aria-label="Close IP history"
+        >
+            &times;
+        </button>
+
+    </div>
+
+    <div id="ip-history-content" class="modal-body"></div>
+
+</dialog>
+
+<div
+    id="notification-container"
+    class="notification-container"
+    aria-live="polite"
+></div>
+
+<footer class="app-footer">
+    <span>ThreatScope v2.0 — Threat Intelligence Platform</span>
+    <span>University Database Project</span>
+</footer>
 
 </body>
-
 </html>

@@ -1,0 +1,41 @@
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: threatscope
+      POSTGRES_PASSWORD: threatscope
+      POSTGRES_DB: threatscope
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U threatscope -d threatscope"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: threatscope
+      DB_USER: threatscope
+      DB_PASSWORD: threatscope
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
