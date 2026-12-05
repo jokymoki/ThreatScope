@@ -1,38 +1,44 @@
 # ThreatScope
 
-**IP Threat Intelligence & Historical Reputation Analysis Platform**
-
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+IP Threat Intelligence & Historical Reputation Analysis Platform.
 
 ## Overview
 
-ThreatScope is a database-driven IP Threat Intelligence platform designed to collect, preserve, and analyze information about potentially suspicious IP addresses.
+ThreatScope is a database-driven cybersecurity platform designed to collect,
+store, and analyze information about potentially suspicious IP addresses.
 
-The platform integrates external cybersecurity intelligence providers with an independent PostgreSQL database, enabling historical reputation analysis, IP investigation, and statistical monitoring.
-
-Unlike systems focused exclusively on current reputation scores, ThreatScope preserves individual historical assessments, allowing users to investigate how IP reputation changes over time.
+The platform integrates external threat intelligence providers with an
+independent PostgreSQL database, enabling historical reputation analysis,
+IP investigation, and statistical monitoring.
 
 ## Features
 
-- **IP Intelligence Collection** — automated retrieval of suspicious IP addresses from DShield.
-- **Reputation Enrichment** — retrieval of IP reputation scores and abuse report counts through AbuseIPDB.
-- **Historical Analysis** — persistent storage of individual reputation assessments.
-- **Risk Classification** — categorization based on the latest stored reputation score.
-- **IP Investigation** — exact address lookup, historical assessments, pagination, and filtering.
-- **Interactive Analytics** — reputation distributions, histograms, activity charts, and top-reported addresses.
-- **Operation Monitoring** — tracking of collection and enrichment operations.
-- **Transactional Consistency** — atomic batch persistence and rollback handling.
-- **Concurrency Control** — PostgreSQL advisory locks coordinating conflicting API operations.
-- **Containerized Deployment** — standardized deployment using Docker Compose.
+- Suspicious IP address collection through DShield.
+- IP reputation enrichment through AbuseIPDB.
+- Historical reputation tracking.
+- Risk classification based on the latest assessment.
+- IP search, filtering, and pagination.
+- Interactive analytical dashboards.
+- Collection and enrichment operation monitoring.
+- Transaction management and concurrency control.
+- Docker-based deployment.
+
+## Technology Stack
+
+- Python 3.12
+- PostgreSQL 17
+- FastAPI
+- Psycopg
+- Requests
+- HTML, CSS, JavaScript
+- Chart.js
+- Docker and Docker Compose
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    User[User] --> Frontend[Web Interface]
+    User --> Frontend[Web Interface]
     Frontend --> API[FastAPI REST API]
     API --> Services[Service Layer]
     Services --> DB[Database Access Layer]
@@ -41,35 +47,21 @@ flowchart TD
     DB --> PostgreSQL[(PostgreSQL)]
 ```
 
-ThreatScope separates presentation, API endpoints, business logic, external integrations, and database operations into independent components.
-
-PostgreSQL handles persistent data storage, relational integrity, transaction management, and analytical queries.
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Backend | Python 3.12 |
-| API Framework | FastAPI |
-| Database | PostgreSQL 17 |
-| Database Driver | Psycopg |
-| HTTP Client | Requests |
-| Frontend | HTML, CSS, JavaScript |
-| Data Visualization | Chart.js |
-| Deployment | Docker, Docker Compose |
+The application separates API endpoints, service logic, database operations,
+external integrations, and presentation.
 
 ## Database Design
 
-The relational database consists of six interconnected tables.
+The database consists of six relational tables:
 
 | Table | Description |
 |---|---|
-| `ip` | Registry of unique IPv4 and IPv6 addresses |
+| `ip` | Unique IP address registry |
 | `source` | Intelligence provider dictionary |
-| `history` | Historical IP reputation assessments |
-| `import_run` | Collection and enrichment operation records |
+| `history` | Historical reputation assessments |
+| `import_run` | Collection and enrichment operations |
 | `threat_type` | Threat classification dictionary |
-| `history_threat` | Associations between assessments and threat classifications |
+| `history_threat` | Assessment-to-threat associations |
 
 ```mermaid
 erDiagram
@@ -81,34 +73,32 @@ erDiagram
     THREAT_TYPE ||--o{ HISTORY_THREAT : defines
 ```
 
-The database uses native PostgreSQL `INET` addresses, generated identity keys, foreign keys, unique constraints, and domain-specific CHECK constraints.
-
-The threat classification relations provide a foundation for extending the current intelligence collection workflow.
+The database uses PostgreSQL's native INET type, primary and foreign keys,
+unique constraints, and transactional data persistence.
 
 ## Risk Classification
 
-The currently displayed reputation category is derived from the latest stored assessment.
-
-| Category | Reputation Score |
+| Category | Risk Score |
 |---|---|
 | Low | 0–24 |
 | Medium | 25–74 |
 | High | 75–100 |
 | Unchecked | No historical assessment |
-| Unknown | Latest assessment has no risk score |
+| Unknown | No risk score in the latest assessment |
 
-Reputation scores represent external intelligence indicators and should not be interpreted as definitive proof of malicious activity.
+Current reputation is derived from the latest stored assessment.
+Individual historical observations are preserved for subsequent analysis.
 
-## Getting Started
+## Installation
 
-### Prerequisites
+### Requirements
 
 - Git
 - Docker
 - Docker Compose
 - AbuseIPDB API key for reputation enrichment
 
-### Installation
+### Quick Start
 
 Clone the repository:
 
@@ -125,13 +115,12 @@ docker compose up -d --build
 
 Open the web interface:
 
-```text
 http://localhost:8000
-```
 
-The PostgreSQL database schema is initialized automatically when the database volume is created.
+The database schema is initialized automatically when a new PostgreSQL
+volume is created.
 
-### AbuseIPDB Configuration
+### API Key Configuration
 
 1. Create an account at [AbuseIPDB](https://www.abuseipdb.com/).
 2. Generate an API key.
@@ -139,79 +128,32 @@ The PostgreSQL database schema is initialized automatically when the database vo
 4. Navigate to Integration Settings.
 5. Enter and verify the API key.
 
-The API key is stored in server process memory rather than in the persistent database. It must be configured again after an application restart.
+The API key is stored in server process memory and must be configured
+again after an application restart.
 
-DShield address collection does not require an AbuseIPDB API key.
+DShield collection does not require an AbuseIPDB API key.
 
-### Stopping the Application
+### Stop the Application
 
 ```bash
 docker compose down
 ```
 
-Collected intelligence data remains available through the persistent PostgreSQL volume.
+Collected data is preserved in the PostgreSQL volume.
 
 ## Usage
 
-### 1. Collect IP Addresses
+1. Collect suspicious IP addresses through DShield.
+2. Enrich stored addresses using AbuseIPDB.
+3. Investigate individual IP addresses and their historical assessments.
+4. Analyze reputation distributions and collection activity.
+5. Monitor collection and enrichment operations.
 
-Run a DShield collection operation to populate the database with suspicious IP addresses.
+## API Documentation
 
-Existing addresses are preserved without creating duplicate registry entries.
+Interactive API documentation is available at:
 
-### 2. Enrich Reputation Data
-
-Run an AbuseIPDB enrichment operation to retrieve reputation scores and abuse report counts.
-
-Unchecked addresses receive priority, followed by addresses with the oldest assessments.
-
-### 3. Investigate IP Addresses
-
-Use the IP Intelligence interface to search for individual addresses, filter records by reputation category, and examine historical assessments.
-
-### 4. Analyze Intelligence Data
-
-The Analytics interface provides:
-
-- Reputation category distribution.
-- Reputation score histogram.
-- Daily reputation check activity.
-- Import activity by intelligence provider.
-- Ranking of addresses by their latest abuse report count.
-
-### 5. Monitor Operations
-
-The Import History interface displays operation statuses, execution timestamps, intelligence providers, and persisted-record counts.
-
-## API
-
-FastAPI provides interactive API documentation at:
-
-```text
 http://localhost:8000/docs
-```
-
-### Main Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Application health status |
-| GET | `/ips` | List and filter stored IP addresses |
-| GET | `/ips/{ip}` | Retrieve IP information |
-| GET | `/ips/{ip}/history` | Retrieve historical assessments |
-| GET | `/stats` | Database statistics |
-| GET | `/imports` | Import operation history |
-| POST | `/imports/dshield` | Collect IP addresses |
-| POST | `/enrichment/abuseipdb` | Enrich reputation data |
-| GET | `/analytics/risk-distribution` | Reputation category distribution |
-| GET | `/analytics/risk-histogram` | Reputation score histogram |
-| GET | `/analytics/check-activity` | Historical check activity |
-| GET | `/analytics/import-activity` | Import activity by provider |
-| GET | `/analytics/top-reported` | Top-reported IP addresses |
-| GET | `/settings/abuseipdb` | API key configuration status |
-| POST | `/settings/abuseipdb` | Configure API key |
-| DELETE | `/settings/abuseipdb` | Remove API key |
-| DELETE | `/database/reset` | Reset collected intelligence data |
 
 ## Project Structure
 
@@ -238,39 +180,33 @@ ThreatScope/
 └── README.md
 ```
 
-## External Intelligence Providers
+## Intelligence Providers
 
-| Provider | Purpose |
-|---|---|
-| [DShield](https://isc.sans.edu/) | Suspicious IP address collection |
-| [AbuseIPDB](https://www.abuseipdb.com/) | IP reputation assessment and abuse report statistics |
+- [DShield](https://isc.sans.edu/) — suspicious IP address collection.
+- [AbuseIPDB](https://www.abuseipdb.com/) — reputation assessments
+  and abuse report statistics.
 
-## Future Development
-
-Potential extensions include:
+## Roadmap
 
 - Integration with additional intelligence providers.
-- Source-specific reputation analytics.
 - Historical feed occurrence tracking.
+- Source-specific reputation analytics.
 - Automated collection and enrichment scheduling.
-- Advanced database indexing and query optimization.
+- Database indexing and query optimization.
 - Automated threat classification.
-- Extended statistical analysis.
+
+## Documentation
+
+Detailed information about database architecture, functional requirements,
+normalization, SQL queries, transactions, and architectural decisions
+is available in [REPORT.md](REPORT.md).
 
 ## Academic Context
 
-ThreatScope was developed as part of the **DSBA Databases 26/27** course at **HSE University**.
-
-The project demonstrates practical applications of relational database design, normalization, analytical SQL, transaction management, and concurrency control within a cybersecurity intelligence platform.
-
-Detailed database design, functional requirements, normalization analysis, and architectural decisions are documented in [REPORT.md](REPORT.md).
+Developed as part of the DSBA Databases 26/27 course at HSE University.
 
 ## Author
 
-**Andrei Mandrykin**
+Andrei Mandrykin
 
-HSE University — Faculty of Computer Science
-
----
-
-**ThreatScope — Collect. Preserve. Analyze.**
+HSE University, Faculty of Computer Science.
